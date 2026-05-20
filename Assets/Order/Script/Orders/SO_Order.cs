@@ -7,6 +7,7 @@ using Random = UnityEngine.Random;
 [CreateAssetMenu(fileName = "SO_Order", menuName = "FabLabGame_SO/SO_Order")]
 public class SO_Order : ScriptableObject
 {
+    public int orderId;
     public string orderName;
     public Sprite orderIcon;
     public Materials mainMaterial;

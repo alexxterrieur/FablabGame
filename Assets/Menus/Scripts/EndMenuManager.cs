@@ -1,3 +1,4 @@
+using System;
 using GameManagement;
 using InputsManagement;
 using UnityEngine;
@@ -12,6 +13,7 @@ public class EndMenuManager : MonoBehaviour, IPlayerInputsControlled
     [Header("Scene Reference")]
     [SerializeField] private int mainMenuSceneIndex = 0;
     
+    public event Action OnEndMenuPassed;
     
     private void Awake()
     {
@@ -34,10 +36,12 @@ public class EndMenuManager : MonoBehaviour, IPlayerInputsControlled
         gameObject.SetActive(isVisible);
     }
 
-    public void ReceiveBInput(InputAction.CallbackContext context)
+    public void ReceiveAInput(InputAction.CallbackContext context)
     {
-        //SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex - 1);
-        SceneManager.LoadScene(mainMenuSceneIndex);
+        if (!context.started) return;
+        
+        SetVisibility(false);
+        OnEndMenuPassed?.Invoke();
     }
 
     private void OnDestroy()
@@ -53,7 +57,7 @@ public class EndMenuManager : MonoBehaviour, IPlayerInputsControlled
 
     public void ReceiveMovementRightInput(InputAction.CallbackContext context) { }
 
-    public void ReceiveAInput(InputAction.CallbackContext context) { }
+    public void ReceiveBInput(InputAction.CallbackContext context) { }
 
     public void ReceiveStartInput(InputAction.CallbackContext context) { }
 

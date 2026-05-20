@@ -15,6 +15,6 @@ namespace Player.Script
             onScoreChanged?.Invoke(score);
         }
         
-        public int Score => score;
+        public int Score { get => score; set => score = value; }
     }
 }

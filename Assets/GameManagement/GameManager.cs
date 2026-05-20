@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
+using APIs;
+using APIs.DTOs;
 using DeliveryPoint;
 using Player.Script;
 using PlayerPrefsManagement;
@@ -11,6 +13,7 @@ namespace GameManagement
 {
     public class GameManager : MonoBehaviour
     {
+        [Header("Game Management References")]
         [SerializeField] private DeliveryPointManagement deliveryPointManagement;
         [SerializeField] private CountdownTimer countdownTimer;
         [SerializeField] private PlayerScore playerScore;
@@ -24,8 +27,13 @@ namespace GameManagement
         
         [SerializeField] private int sceneToLoadIndex = 0;
         
+        [Header("Api references")]
+        [SerializeField] private GameApi gameApi;
+        
         public event Action<bool, bool> OnGameFinished;
         public event Action<bool> OnGamePaused;
+        
+        private int idGameReceivedFromServer = -1;
 
         private void Awake()
         {
@@ -43,6 +51,8 @@ namespace GameManagement
             if (!plasticAssembler) Debug.LogError("plasticAssembler is not assigned in the inspector");
             if (!customManager) Debug.LogError("custom interaction is not assigned in the inspector");
             if (!millingMachine) Debug.LogError("Milling Machine is not assigned in the inspector");
+            
+            if (!gameApi) Debug.LogError("GameApi is not assigned in the inspector");
         }
 
         public void PauseGame()
@@ -80,6 +90,23 @@ namespace GameManagement
         {
             yield return new WaitForEndOfFrame();
 
+            gameApi.SendGame(deliveryPointManagement.OrdersDelivered, dto => StartCoroutine(ReceiveGameSentCoroutine(dto)));
+        }
+        
+        private IEnumerator ReceiveGameSentCoroutine(GameResponseDto response)
+        {
+            yield return new WaitForEndOfFrame();
+            
+            Debug.Log("Game sent successfully: " + response);
+         
+            idGameReceivedFromServer = response.gameId;
+            
+            if (response.totalScore != playerScore.Score)
+            {
+                Debug.LogError($"The score computed by the server is different from the score computed by the client. Server score: {response.totalScore} Client score: {playerScore.Score}");
+                playerScore.Score = response.totalScore;
+            }
+            
             int highScore = PlayerPrefs.GetInt(PlayerPrefsKeys.HighScoreKey);
             int dailyScore = PlayerPrefs.GetInt(PlayerPrefsKeys.DailyScoreKey);
             int currentScore = playerScore.Score;
@@ -94,7 +121,6 @@ namespace GameManagement
 
             OnGameFinished?.Invoke(betterScore, betterDailyScore);
         }
-
 
         private void ReceiveItemDelivered(int orderPoints)
         {
@@ -125,6 +151,8 @@ namespace GameManagement
         public AssemblerInteraction MetalAssembler => metalAssembler;
         public AssemblerInteraction PlasticAssembler => plasticAssembler;
         public CustomManager CustomManager => customManager;
+        
+        public int IdGameReceivedFromServer => idGameReceivedFromServer;
 
         private void OnDestroy()
         {

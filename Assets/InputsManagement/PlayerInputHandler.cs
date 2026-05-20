@@ -18,6 +18,7 @@ namespace InputsManagement
         [SerializeField] private OrderChoiceManager orderChoiceInputHandler;
         [SerializeField] private StartMenuManager startMenuInputHandler;
         [SerializeField] private EndMenuManager endMenuInputHandler;
+        [SerializeField] private NameMenuManager nameMenuInputHandler;
 
         [Header("Assemblers Reference")]
         [SerializeField] private SimonInputManager plasticAssembler;
@@ -49,6 +50,11 @@ namespace InputsManagement
                 else Debug.LogError("OrderChoiceManager is not assigned in the inspector");
 
                 if (!characterInputHandler) Debug.LogError("CharacterInputHandler is not assigned in the inspector");
+                
+                if (endMenuInputHandler) endMenuInputHandler.OnEndMenuPassed += ReceiveEndMenuPassed;
+                else Debug.LogError("EndMenuManager is not assigned in the inspector");
+                
+                 if (!nameMenuInputHandler) Debug.LogError("NameMenuManager is not assigned in the inspector");
 
                 if (gameManager)
                 {
@@ -137,6 +143,14 @@ namespace InputsManagement
         {
             currentInputHandler?.ResetInputs();
             currentInputHandler = endMenuInputHandler;
+            hasChangedInputHandler = true;
+        }
+        
+        private void ReceiveEndMenuPassed()
+        {
+            currentInputHandler?.ResetInputs();
+            currentInputHandler = nameMenuInputHandler;
+            hasChangedInputHandler = true;
         }
 
         private void ReceiveItemDelivered(int _)

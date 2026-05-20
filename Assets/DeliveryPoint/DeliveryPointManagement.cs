@@ -46,14 +46,14 @@ namespace DeliveryPoint
         public void ForceDeliverItem()
         {
             StopCoroutine(deliveryCoroutine);
-            ordersDelivered.Add(new FinalObject(currentOrder, capture.capturedTexture));
+            ordersDelivered.Add(new FinalObject(currentOrder, capture.capturedTexture, customManager.additionalScore.stickerScore != 0, customManager.additionalScore.colorScore != 0));
             OnItemDelivered?.Invoke(GetScoreToAdd());
         }
 
         private IEnumerator WaitForAnim()
         {
             yield return new WaitForSeconds(3.5f);
-            ordersDelivered.Add(new FinalObject(currentOrder, capture.capturedTexture));
+            ordersDelivered.Add(new FinalObject(currentOrder, capture.capturedTexture, customManager.additionalScore.stickerScore != 0, customManager.additionalScore.colorScore != 0));
             OnItemDelivered?.Invoke(GetScoreToAdd());
             isDelivering = false;
         }
@@ -79,10 +79,14 @@ public struct FinalObject
 {
     public SO_Order order;
     public Texture2D customTex;
+    public bool isSticker;
+    public bool isColor;
 
-    public FinalObject(SO_Order _order, Texture2D _customTex)
+    public FinalObject(SO_Order _order, Texture2D _customTex, bool _isSticker = false, bool _isColor = false)
     {
         order = _order;
         customTex = _customTex;
+        isSticker = _isSticker;
+        isColor = _isColor;
     }
 }

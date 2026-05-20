@@ -1,6 +1,7 @@
 ﻿using GameManagement;
 using OrderChoice;
 using System.Collections;
+using Leaderboard;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -19,6 +20,7 @@ namespace InputsManagement
         [SerializeField] private StartMenuManager startMenuInputHandler;
         [SerializeField] private EndMenuManager endMenuInputHandler;
         [SerializeField] private NameMenuManager nameMenuInputHandler;
+        [SerializeField] private LeaderboardMenuManager leaderboardMenuInputHandler;
 
         [Header("Assemblers Reference")]
         [SerializeField] private SimonInputManager plasticAssembler;
@@ -36,8 +38,15 @@ namespace InputsManagement
             if (isStartMenu)
             {
                 if (startMenuInputHandler)
+                {
                     currentInputHandler = startMenuInputHandler;
+                    startMenuInputHandler.OnLeaderboardMenuOpened += ReceiveLeaderboardMenuOpened;
+                }
                 else Debug.LogError("StartMenuManager is not assigned in the inspector");
+                
+                if (leaderboardMenuInputHandler) leaderboardMenuInputHandler.OnLeaderboardMenuClosed += ReceiveLeaderboardMenuClosed;
+                else Debug.LogError("LeaderboardMenuManager is not assigned in the inspector");
+
             }
             else
             {
@@ -55,6 +64,8 @@ namespace InputsManagement
                 else Debug.LogError("EndMenuManager is not assigned in the inspector");
                 
                  if (!nameMenuInputHandler) Debug.LogError("NameMenuManager is not assigned in the inspector");
+                 
+                 
 
                 if (gameManager)
                 {
@@ -150,6 +161,20 @@ namespace InputsManagement
         {
             currentInputHandler?.ResetInputs();
             currentInputHandler = nameMenuInputHandler;
+            hasChangedInputHandler = true;
+        }
+        
+        private void ReceiveLeaderboardMenuOpened()
+        {
+            currentInputHandler?.ResetInputs();
+            currentInputHandler = leaderboardMenuInputHandler;
+            hasChangedInputHandler = true;
+        }
+
+        private void ReceiveLeaderboardMenuClosed()
+        {
+            currentInputHandler?.ResetInputs();
+            currentInputHandler = startMenuInputHandler;
             hasChangedInputHandler = true;
         }
 
@@ -248,6 +273,8 @@ namespace InputsManagement
                 gameManager.MetalAssembler.OnOrderCompleted -= ReceiveMetalAssemblerOrderCompleted;
                 gameManager.PlasticAssembler.OnOrderCompleted -= ReceivePlasticAssemblerOrderCompleted;
             }
+            
+                if (endMenuInputHandler) endMenuInputHandler.OnEndMenuPassed -= ReceiveEndMenuPassed;
         }
     }
 }

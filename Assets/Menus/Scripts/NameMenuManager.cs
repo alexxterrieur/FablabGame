@@ -42,6 +42,9 @@ public class NameMenuManager : MonoBehaviour, IPlayerInputsControlled
     private void SetVisibility(bool isVisible)
     {
         gameObject.SetActive(isVisible);
+        
+        Cursor.lockState = isVisible ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = isVisible;
     }
     
     public void ReceiveAInput(InputAction.CallbackContext context)

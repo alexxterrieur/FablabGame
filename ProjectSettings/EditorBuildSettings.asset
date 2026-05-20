@@ -6,8 +6,8 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Menus/Scenes/StartMenu.unity
-    guid: 7f2fe1509c7fb8f4a98044570b82289e
+    path: Assets/Menus/Scenes/StartMenuAndLeaderboard.unity
+    guid: 9ab81360bb89c2948b5aa62260e75d80
   - enabled: 1
     path: Assets/Scenes/BDD.unity
     guid: 03b9c411eb6186344b1701fcb2db0ae5

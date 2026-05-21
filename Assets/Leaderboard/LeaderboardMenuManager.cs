@@ -45,9 +45,17 @@ namespace Leaderboard
         {
             yield return leaderboardApi.GetLeaderboard(displayLeaderboards.Count, leaderboardDto =>
             {
-                for (int i = 0; i < displayLeaderboards.Count; i++)
+                for (int i = 0; i < leaderboardDto.games.Count; i++)
                 {
                     displayLeaderboards[i].Display(leaderboardDto.games[i]);
+                }
+                
+                if (leaderboardDto.games.Count < displayLeaderboards.Count)
+                {
+                    for (int i = leaderboardDto.games.Count; i < displayLeaderboards.Count; i++)
+                    {
+                        displayLeaderboards[i].Display(null);
+                    }
                 }
             });
         }

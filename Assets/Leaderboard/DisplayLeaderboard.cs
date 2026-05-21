@@ -22,6 +22,12 @@ namespace Leaderboard
         
         public void Display(GameDto dto)
         {
+            if (dto == null)
+            {
+                ClearDisplay();
+                return;
+            }
+            
             SetPlayerName(dto.player);
             
             score.text = dto.totalScore.ToString();
@@ -66,6 +72,14 @@ namespace Leaderboard
             {
                 projectDisplays[i].Display(gameProjects[i]);
             }
+        }
+
+        private void ClearDisplay()
+        {
+            firstName.text = "";
+            secondName.text = "";
+            score.text = "";
+            ManageProjectDisplay(0);
         }
     }
 }

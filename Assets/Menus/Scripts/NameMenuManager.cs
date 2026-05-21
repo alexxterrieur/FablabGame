@@ -49,6 +49,8 @@ public class NameMenuManager : MonoBehaviour, IPlayerInputsControlled
     
     public void ReceiveAInput(InputAction.CallbackContext context)
     {
+        if (!context.started) return;
+        
         if (firstNameInputField.isFocused || secondNameInputField.isFocused) return;
         
         string firstName = firstNameInputField.text;
